@@ -3,3 +3,4 @@
   publish = "dist"
   NODE_VERSION = "22.23.4"
   SECRETS_SCAN_ENABLED = "false"
+  environment = { SECRETS_SCAN_OMIT_PATHS = "src/content/posts/Astro-Cloudinary-JXL.md,src/content/posts/how-to-update-dependencies.md" }
