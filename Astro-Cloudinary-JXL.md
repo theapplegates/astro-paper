@@ -74,8 +74,7 @@ There is no `f_auto`. `q_auto` remains enabled for image quality. The browser ch
 
    ```bash
    npm run dev
-   npm run check
-   npm test
+   node --test tests/cloudinary.test.mjs
    npm run build
    ```
 
@@ -99,7 +98,7 @@ Defaults are a minimum width of 50, maximum width of 1920, a 20,000-byte step, a
 
 Reusing an existing public ID does not overwrite the remote image by default. Use `--existing` to analyze it, or deliberately add `--overwrite` to replace it with your local file and save its new version. For a file outside the project, supply `--public-id` explicitly.
 
-Without saved breakpoint data, an image still works when you provide dimensions. It uses standard candidate widths: 320, 480, 640, 800, 960, 1280, 1600, 1920. These are fallback widths, not claimed Cloudinary analysis. You can override them with `widths`.
+Without saved breakpoint data, an image still works when you provide dimensions. It uses standard candidate widths: 320, 480, 640, 800, 960, 1280, 1600, 1920. These are fallback widths, not claimed Cloudinary analysis. You can override them with `widths`. Responsive widths are capped at the original width in the manifest, or at the supplied width when the original is unknown. The plain WebP fallback uses the largest offered WebP width up to 736px, or the smallest offered width if all are larger. The HTML dimensions still reserve the intended aspect ratio.
 
 ## Using the Astro component
 
@@ -115,13 +114,13 @@ import CloudinaryImage from "@/components/CloudinaryImage.astro";
   alt="Describe your photo"
   width={1200}
   height={800}
-  sizes="(max-width: 720px) calc(100vw - 3rem), 672px"
+  sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"
 />
 ```
 
 `width` and `height` can be omitted when the manifest supplies them. They also set the desired crop proportions: a 16:9 image stays 16:9 at every candidate width. Options include `cloudName`, `widths`, `sizes`, `crop`, `gravity`, `blur`, `grayscale`, `loading`, `fetchpriority`, `class` for the image, and `pictureClass` for the wrapper. Use `loading="eager"` and `fetchpriority="high"` for the main above-the-fold photo.
 
-The default prose `sizes` hint, `(max-width: 720px) calc(100vw - 3rem), 672px`, matches this theme's 42rem (672px) prose column. Use `sizes="100vw"` for a full-width image, or supply a hint matching your layout. Avoid separate WebP preload hints for a picture that may select JXL or AVIF; these can download an extra format.
+The default prose `sizes` hint, `(max-width: 48rem) calc(100vw - 2rem), 46rem`, matches this theme's 48rem layout with 1rem of padding on each side (46rem for the photo). Use `sizes="100vw"` for a full-width image, or supply a hint matching your layout. Avoid separate WebP preload hints for a picture that may select JXL or AVIF; these can download an extra format.
 
 ## Social previews
 

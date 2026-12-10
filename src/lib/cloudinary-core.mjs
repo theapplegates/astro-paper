@@ -3,7 +3,8 @@ import manifest from "../data/cloudinary-images.json" with { type: "json" };
 export const DEFAULT_CLOUD = "paulapplegate-com";
 export const FORMATS = ["jxl", "avif", "webp"];
 export const DEFAULT_WIDTHS = [320, 480, 640, 800, 960, 1280, 1600, 1920];
-export const PROSE_SIZES = "(max-width: 720px) calc(100vw - 3rem), 672px";
+export const PROSE_SIZES = "(max-width: 48rem) calc(100vw - 2rem), 46rem";
+const PROSE_FALLBACK_WIDTH = 736;
 
 export function normalizeWidths(widths) {
   if (
@@ -66,14 +67,23 @@ export function getImageUrl(publicId, options = {}) {
   return `https://res.cloudinary.com/${cloud}/image/upload/${t.join(",")}/v${version}/${path}`;
 }
 
-export function getSrcSet(publicId, widths = DEFAULT_WIDTHS, options = {}) {
+function imageCandidates(publicId, widths, options) {
+  const { asset } = identity(publicId, options.cloudName);
+  const originalWidth = asset?.width ?? options.width ?? Infinity;
+  const limitedWidths = new Set(normalizeWidths(widths).map(width => Math.min(width, originalWidth)));
   const ratio = options.width && options.height ? options.height / options.width : undefined;
-  return normalizeWidths(widths)
-    .map((width) => {
-      const height = ratio ? Math.max(1, Math.round(width * ratio)) : undefined;
-      return `${getImageUrl(publicId, { ...options, width, height })} ${width}w`;
-    })
-    .join(", ");
+  return Array.from(limitedWidths, width => {
+    const height = ratio ? Math.max(1, Math.round(width * ratio)) : undefined;
+    return { width, url: getImageUrl(publicId, { ...options, width, height }) };
+  });
+}
+
+function formatSrcSet(candidates) {
+  return candidates.map(({ url, width }) => `${url} ${width}w`).join(", ");
+}
+
+export function getSrcSet(publicId, widths = DEFAULT_WIDTHS, options = {}) {
+  return formatSrcSet(imageCandidates(publicId, widths, options));
 }
 
 export function getPictureData(publicId, options = {}) {
@@ -88,18 +98,19 @@ export function getPictureData(publicId, options = {}) {
     crop: options.crop ?? "fill",
     gravity: options.gravity ?? "auto",
   };
-  const sources = FORMATS.map((format) => {
-    const widths = normalizeWidths(options.widths ?? asset?.widths?.[format] ?? DEFAULT_WIDTHS);
-    return {
-      type: `image/${format}`,
-      srcset: getSrcSet(publicId, widths, { ...transforms, format }),
-      sizes,
-    };
+  const candidates = new Map();
+  const sources = FORMATS.map(format => {
+    const widths = options.widths ?? asset?.widths?.[format] ?? DEFAULT_WIDTHS;
+    const variants = imageCandidates(publicId, widths, { ...transforms, format });
+    candidates.set(format, variants);
+    return { type: `image/${format}`, srcset: formatSrcSet(variants), sizes };
   });
+  const webp = candidates.get("webp");
+  const fallback = webp.findLast(candidate => candidate.width <= PROSE_FALLBACK_WIDTH) ?? webp[0];
   return {
     sources,
     img: {
-      src: getImageUrl(publicId, { ...transforms, format: "webp" }),
+      src: fallback.url,
       srcset: sources[2].srcset,
       sizes,
       width,

@@ -5,7 +5,7 @@
     "width": 7848,
     "height": 5235,
     "version": 1794172900,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -61,7 +61,7 @@
     "width": 1086,
     "height": 1448,
     "version": 1783548002,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -100,7 +100,7 @@
     "width": 1254,
     "height": 1254,
     "version": 1779227707,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -161,7 +161,7 @@
     "width": 3400,
     "height": 2267,
     "version": 1782481385,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -203,7 +203,7 @@
     "width": 1222,
     "height": 1600,
     "version": 1779583193,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -254,7 +254,7 @@
     "width": 11656,
     "height": 8742,
     "version": 1779222964,
-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
     "widths": {
       "jxl": [
         50,
@@ -282,6 +282,56 @@
         1525,
         1738,
         1879,
+        1920
+      ]
+    }
+  },
+  "paulapplegate-com/images/blog/samuel-boyer-RFJoRJDxVtk-unsplash": {
+    "publicId": "images/blog/samuel-boyer-RFJoRJDxVtk-unsplash",
+    "cloudName": "paulapplegate-com",
+    "width": 3265,
+    "height": 4898,
+    "version": 1796941712,
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+    "widths": {
+      "jxl": [
+        50,
+        403,
+        648,
+        755,
+        858,
+        964,
+        1075,
+        1164,
+        1257,
+        1619,
+        1785,
+        1850,
+        1920
+      ],
+      "avif": [
+        50,
+        542,
+        850,
+        1119,
+        1513,
+        1871,
+        1920
+      ],
+      "webp": [
+        50,
+        395,
+        596,
+        777,
+        859,
+        947,
+        1107,
+        1250,
+        1354,
+        1448,
+        1602,
+        1802,
+        1908,
         1920
       ]
     }

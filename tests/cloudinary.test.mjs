@@ -70,6 +70,39 @@ test("IDs are URL-encoded and invalid responsive widths are rejected", () => {
   assert.throws(() => getImageUrl("https://example.org/photo.jpg"), /public ID/);
 });
 
+test("a small photo without a manifest entry caps and deduplicates default candidates", () => {
+  const picture = getPictureData("small", { width: 240, height: 180 });
+  for (const source of picture.sources) {
+    assert.match(source.srcset, /w_240,h_180.* 240w$/);
+    assert.equal(source.srcset.split(", ").length, 1);
+    assert.equal(source.sizes, "(max-width: 48rem) calc(100vw - 2rem), 46rem");
+  }
+  assert.equal(picture.img.srcset, picture.img.src + " 240w");
+});
+
+test("custom widths respect manifest dimensions even with larger requested dimensions", () => {
+  manifest["test-cloud/blog/test"] = assetFromResponse(sample, "test-cloud", "75vw");
+  try {
+    const options = { cloudName: "test-cloud", width: 2400, height: 1600, widths: [1920, 960, 2000] };
+    const picture = getPictureData("blog/test", options);
+    for (const source of picture.sources) {
+      assert.deepEqual(source.srcset.split(", ").map(entry => entry.split(" ")[1]), ["960w", "1200w"]);
+    }
+    assert.match(picture.img.src, /f_webp,q_auto,w_960,h_640,/);
+    assert.equal(getSrcSet("blog/test", [2400], { cloudName: "test-cloud" }).split(" ").at(-1), "1200w");
+  } finally {
+    delete manifest["test-cloud/blog/test"];
+  }
+});
+
+test("the standalone WebP URL reuses an article-sized candidate and preserves the HTML dimensions", () => {
+  const picture = getPictureData("large", { width: 7848, height: 5235, widths: [320, 731, 869, 1920] });
+  assert.ok(picture.img.srcset.split(", ").includes(picture.img.src + " 731w"));
+  assert.match(picture.img.src, /f_webp,q_auto,w_731,h_488,/);
+  assert.equal(picture.img.width, 7848);
+  assert.equal(picture.img.height, 5235);
+});
+
 test("saved format-specific widths, dimensions, sizes and version are consumed without credentials", () => {
   manifest["test-cloud/blog/test"] = assetFromResponse(sample, "test-cloud", "75vw");
   try {

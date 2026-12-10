@@ -1,0 +1,229 @@
+--- a/src/lib/cloudinary-core.mjs
++++ b/src/lib/cloudinary-core.mjs
+@@ -3,7 +3,8 @@
+ export const DEFAULT_CLOUD = "paulapplegate-com";
+ export const FORMATS = ["jxl", "avif", "webp"];
+ export const DEFAULT_WIDTHS = [320, 480, 640, 800, 960, 1280, 1600, 1920];
+-export const PROSE_SIZES = "(max-width: 720px) calc(100vw - 3rem), 672px";
++export const PROSE_SIZES = "(max-width: 48rem) calc(100vw - 2rem), 46rem";
++const PROSE_FALLBACK_WIDTH = 736;
+ 
+ export function normalizeWidths(widths) {
+   if (
+@@ -66,14 +67,23 @@
+   return `https://res.cloudinary.com/${cloud}/image/upload/${t.join(",")}/v${version}/${path}`;
+ }
+ 
++function imageCandidates(publicId, widths, options) {
++  const { asset } = identity(publicId, options.cloudName);
++  const originalWidth = asset?.width ?? options.width ?? Infinity;
++  const limitedWidths = new Set(normalizeWidths(widths).map(width => Math.min(width, originalWidth)));
++  const ratio = options.width && options.height ? options.height / options.width : undefined;
++  return Array.from(limitedWidths, width => {
++    const height = ratio ? Math.max(1, Math.round(width * ratio)) : undefined;
++    return { width, url: getImageUrl(publicId, { ...options, width, height }) };
++  });
++}
++
++function formatSrcSet(candidates) {
++  return candidates.map(({ url, width }) => `${url} ${width}w`).join(", ");
++}
++
+ export function getSrcSet(publicId, widths = DEFAULT_WIDTHS, options = {}) {
+-  const ratio = options.width && options.height ? options.height / options.width : undefined;
+-  return normalizeWidths(widths)
+-    .map((width) => {
+-      const height = ratio ? Math.max(1, Math.round(width * ratio)) : undefined;
+-      return `${getImageUrl(publicId, { ...options, width, height })} ${width}w`;
+-    })
+-    .join(", ");
++  return formatSrcSet(imageCandidates(publicId, widths, options));
+ }
+ 
+ export function getPictureData(publicId, options = {}) {
+@@ -88,18 +98,19 @@
+     crop: options.crop ?? "fill",
+     gravity: options.gravity ?? "auto",
+   };
+-  const sources = FORMATS.map((format) => {
+-    const widths = normalizeWidths(options.widths ?? asset?.widths?.[format] ?? DEFAULT_WIDTHS);
+-    return {
+-      type: `image/${format}`,
+-      srcset: getSrcSet(publicId, widths, { ...transforms, format }),
+-      sizes,
+-    };
++  const candidates = new Map();
++  const sources = FORMATS.map(format => {
++    const widths = options.widths ?? asset?.widths?.[format] ?? DEFAULT_WIDTHS;
++    const variants = imageCandidates(publicId, widths, { ...transforms, format });
++    candidates.set(format, variants);
++    return { type: `image/${format}`, srcset: formatSrcSet(variants), sizes };
+   });
++  const webp = candidates.get("webp");
++  const fallback = webp.findLast(candidate => candidate.width <= PROSE_FALLBACK_WIDTH) ?? webp[0];
+   return {
+     sources,
+     img: {
+-      src: getImageUrl(publicId, { ...transforms, format: "webp" }),
++      src: fallback.url,
+       srcset: sources[2].srcset,
+       sizes,
+       width,
+--- a/src/data/cloudinary-images.json
++++ b/src/data/cloudinary-images.json
+@@ -5,7 +5,7 @@
+     "width": 7848,
+     "height": 5235,
+     "version": 1794172900,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+@@ -61,7 +61,7 @@
+     "width": 1086,
+     "height": 1448,
+     "version": 1783548002,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+@@ -100,7 +100,7 @@
+     "width": 1254,
+     "height": 1254,
+     "version": 1779227707,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+@@ -161,7 +161,7 @@
+     "width": 3400,
+     "height": 2267,
+     "version": 1782481385,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+@@ -203,7 +203,7 @@
+     "width": 1222,
+     "height": 1600,
+     "version": 1779583193,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+@@ -254,7 +254,7 @@
+     "width": 11656,
+     "height": 8742,
+     "version": 1779222964,
+-    "sizes": "(max-width: 720px) calc(100vw - 3rem), 672px",
++    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+     "widths": {
+       "jxl": [
+         50,
+--- a/tests/cloudinary.test.mjs
++++ b/tests/cloudinary.test.mjs
+@@ -68,6 +68,39 @@
+   assert.throws(() => getSrcSet("x", [NaN]), /positive integers/);
+   assert.throws(() => getPictureData("x"), /width must/);
+   assert.throws(() => getImageUrl("https://example.org/photo.jpg"), /public ID/);
++});
++
++test("a small photo without a manifest entry caps and deduplicates default candidates", () => {
++  const picture = getPictureData("small", { width: 240, height: 180 });
++  for (const source of picture.sources) {
++    assert.match(source.srcset, /w_240,h_180.* 240w$/);
++    assert.equal(source.srcset.split(", ").length, 1);
++    assert.equal(source.sizes, "(max-width: 48rem) calc(100vw - 2rem), 46rem");
++  }
++  assert.equal(picture.img.srcset, picture.img.src + " 240w");
++});
++
++test("custom widths respect manifest dimensions even with larger requested dimensions", () => {
++  manifest["test-cloud/blog/test"] = assetFromResponse(sample, "test-cloud", "75vw");
++  try {
++    const options = { cloudName: "test-cloud", width: 2400, height: 1600, widths: [1920, 960, 2000] };
++    const picture = getPictureData("blog/test", options);
++    for (const source of picture.sources) {
++      assert.deepEqual(source.srcset.split(", ").map(entry => entry.split(" ")[1]), ["960w", "1200w"]);
++    }
++    assert.match(picture.img.src, /f_webp,q_auto,w_960,h_640,/);
++    assert.equal(getSrcSet("blog/test", [2400], { cloudName: "test-cloud" }).split(" ").at(-1), "1200w");
++  } finally {
++    delete manifest["test-cloud/blog/test"];
++  }
++});
++
++test("the standalone WebP URL reuses an article-sized candidate and preserves the HTML dimensions", () => {
++  const picture = getPictureData("large", { width: 7848, height: 5235, widths: [320, 731, 869, 1920] });
++  assert.ok(picture.img.srcset.split(", ").includes(picture.img.src + " 731w"));
++  assert.match(picture.img.src, /f_webp,q_auto,w_731,h_488,/);
++  assert.equal(picture.img.width, 7848);
++  assert.equal(picture.img.height, 5235);
+ });
+ 
+ test("saved format-specific widths, dimensions, sizes and version are consumed without credentials", () => {
+--- a/Astro-Cloudinary-JXL.md
++++ b/Astro-Cloudinary-JXL.md
+@@ -74,8 +74,7 @@
+ 
+    ```bash
+    npm run dev
+-   npm run check
+-   npm test
++   node --test tests/cloudinary.test.mjs
+    npm run build
+    ```
+ 
+@@ -99,7 +98,7 @@
+ 
+ Reusing an existing public ID does not overwrite the remote image by default. Use `--existing` to analyze it, or deliberately add `--overwrite` to replace it with your local file and save its new version. For a file outside the project, supply `--public-id` explicitly.
+ 
+-Without saved breakpoint data, an image still works when you provide dimensions. It uses standard candidate widths: 320, 480, 640, 800, 960, 1280, 1600, 1920. These are fallback widths, not claimed Cloudinary analysis. You can override them with `widths`.
++Without saved breakpoint data, an image still works when you provide dimensions. It uses standard candidate widths: 320, 480, 640, 800, 960, 1280, 1600, 1920. These are fallback widths, not claimed Cloudinary analysis. You can override them with `widths`. Responsive widths are capped at the original width in the manifest, or at the supplied width when the original is unknown. The plain WebP fallback uses the largest offered WebP width up to 736px, or the smallest offered width if all are larger. The HTML dimensions still reserve the intended aspect ratio.
+ 
+ ## Using the Astro component
+ 
+@@ -115,13 +114,13 @@
+   alt="Describe your photo"
+   width={1200}
+   height={800}
+-  sizes="(max-width: 720px) calc(100vw - 3rem), 672px"
++  sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"
+ />
+ ```
+ 
+ `width` and `height` can be omitted when the manifest supplies them. They also set the desired crop proportions: a 16:9 image stays 16:9 at every candidate width. Options include `cloudName`, `widths`, `sizes`, `crop`, `gravity`, `blur`, `grayscale`, `loading`, `fetchpriority`, `class` for the image, and `pictureClass` for the wrapper. Use `loading="eager"` and `fetchpriority="high"` for the main above-the-fold photo.
+ 
+-The default prose `sizes` hint, `(max-width: 720px) calc(100vw - 3rem), 672px`, matches this theme's 42rem (672px) prose column. Use `sizes="100vw"` for a full-width image, or supply a hint matching your layout. Avoid separate WebP preload hints for a picture that may select JXL or AVIF; these can download an extra format.
++The default prose `sizes` hint, `(max-width: 48rem) calc(100vw - 2rem), 46rem`, matches this theme's 48rem layout with 1rem of padding on each side (46rem for the photo). Use `sizes="100vw"` for a full-width image, or supply a hint matching your layout. Avoid separate WebP preload hints for a picture that may select JXL or AVIF; these can download an extra format.
+ 
+ ## Social previews
+ 
+--- a/src/content/posts/how-to-update-dependencies.md
++++ b/src/content/posts/how-to-update-dependencies.md
+@@ -13,7 +13,7 @@
+ ---
+ 
+ 
+-<cloudinary-picture src="images/blog/queensland-australia-OnIfVuoBmC8-unsplash" cloud-name="paulapplegate-com" alt="A couple walking on a beach in Australia" width="7848" height="5235" sizes="(max-width: 720px) calc(100vw - 3rem), 672px"></cloudinary-picture>
++<cloudinary-picture src="images/blog/queensland-australia-OnIfVuoBmC8-unsplash" cloud-name="paulapplegate-com" alt="A couple walking on a beach in Australia" width="7848" height="5235" sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"></cloudinary-picture>
+ 
+ 
+ Updating the dependencies of a project can be tedious. However, neglecting to update project dependencies is not a good idea either 😬. In this post, I will share how I usually update my projects, focusing on AstroPaper as an example. Nonetheless, these steps can be applied to other js/node projects as well.
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -1,7 +1,7 @@
+ {
+   "extends": "astro/tsconfigs/strict",
+   "include": [".astro/types.d.ts", "**/*"],
+-  "exclude": ["dist", "public/pagefind"],
++  "exclude": ["dist", "public/pagefind", "Files-Astro"],
+   "compilerOptions": {
+     "paths": {
+       "@/*": ["./src/*"],
+
