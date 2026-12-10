@@ -13,9 +13,11 @@ tags:
 description: Comment function on a static blog hosted on GitHub Pages with Giscus.
 ---
 
+<cloudinary-picture src="images/blog/samuel-boyer-RFJoRJDxVtk-unsplash" cloud-name="paulapplegate-com" alt="silver building" width="3265" height="4898" sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"></cloudinary-picture>
+
 Hosting a thin static blog on a platform like [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) has numerous advantages, but also takes away some interactivity. Fortunately, [Giscus](https://giscus.app/) exists and offers a way to embed user comments on static sites.
 
-## How _Giscus_ works
+## How _Giscus_ works !
 
 [Giscus uses the GitHub API](https://github.com/giscus/giscus?tab=readme-ov-file#how-it-works) to read and store comments made by _GitHub_ users in the `Discussions` associated with a repository.
 
