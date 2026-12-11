@@ -13,6 +13,55 @@ tags:
 description: Comment function on a static blog hosted on GitHub Pages with Giscus.
 ---
 
+<picture>
+  <source
+    type="image/jxl"
+    srcset="
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_200/f_jxl/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.jxl 200w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_816/f_jxl/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.jxl 816w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1208/f_jxl/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.jxl 1208w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1530/f_jxl/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.jxl 1530w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1534/f_jxl/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.jxl 1534w"
+    sizes="(max-width: 1534px) 100vw, 1534px"
+  />
+  <source
+    type="image/avif"
+    srcset="
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_200/f_avif/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.avif 200w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_816/f_avif/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.avif 816w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1208/f_avif/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.avif 1208w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1530/f_avif/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.avif 1530w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1534/f_avif/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.avif 1534w"
+    sizes="(max-width: 1534px) 100vw, 1534px"
+  />
+  <source
+    type="image/webp"
+    srcset="
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_200/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 200w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_816/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 816w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1208/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1208w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1530/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1530w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1534/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1534w"
+    sizes="(max-width: 1534px) 100vw, 1534px"
+  />
+  <img
+    src="https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1534/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp"
+    srcset="
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_200/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 200w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_816/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 816w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1208/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1208w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1530/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1530w,
+    https://res.cloudinary.com/paulapplegate-com/image/upload/ar_1:1,c_fill,g_auto,q_auto/c_scale,w_1534/f_webp/v1797027134/breakpoints/lcqpoxfyb15sfbexw13b.webp 1534w"
+    sizes="(max-width: 1534px) 100vw, 1534px"
+    alt=""
+    loading="lazy"
+    width="1534"
+    height="1534"
+  />
+</picture>
+
+
+
 Hosting a thin static blog on a platform like [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) has numerous advantages, but also takes away some interactivity. Fortunately, [Giscus](https://giscus.app/) exists and offers a way to embed user comments on static sites.
 
 ## How _Giscus_ works
