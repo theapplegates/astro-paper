@@ -28,7 +28,7 @@ function isCloudinaryTag(node) {
 
 function picture(properties, cloudName) {
   const src = properties.src || properties.publicid;
-  if (properties.alt === undefined)
+  if (typeof properties.alt !== "string")
     throw new Error('Cloudinary images require alt text (use alt="" for decoration).');
   const options = { cloudName: properties["cloud-name"] || properties.cloudname || cloudName };
   for (const key of ["width", "height", "blur"]) {
@@ -43,7 +43,13 @@ function picture(properties, cloudName) {
   const loading = properties.loading || "lazy";
   if (!["lazy", "eager"].includes(loading)) throw new Error("Image loading must be lazy or eager.");
   const attributes = { ...data.img, alt: String(properties.alt), loading, decoding: "async" };
-  if (properties.className) attributes.className = properties.className;
+  const priority = properties.fetchPriority ?? properties.fetchpriority;
+  if (priority !== undefined) {
+    if (!["high", "low", "auto"].includes(priority))
+      throw new Error("Image fetchpriority must be high, low or auto.");
+    attributes.fetchPriority = priority;
+  }
+  if (properties.className || properties.class) attributes.className = properties.className || properties.class;
   if (properties.title) attributes.title = properties.title;
   return element("picture", { className: ["cloudinary-picture"] }, [
     ...data.sources.map((source) => element("source", source)),
@@ -55,7 +61,7 @@ function picture(properties, cloudName) {
 export default function rehypeCloudinaryPicture({ cloudName } = {}) {
   return (tree, file) => {
     function walk(parent) {
-      if (["pre", "code", "picture"].includes(parent.tagName)) return;
+      if (["pre", "code", "picture"].includes(parent.tagName ?? parent.name)) return;
       for (let index = 0; index < (parent.children?.length ?? 0); index++) {
         const node = parent.children[index];
         try {
@@ -66,13 +72,14 @@ export default function rehypeCloudinaryPicture({ cloudName } = {}) {
             index += fragment.children.length - 1;
           } else if (
             isCloudinaryTag(node) ||
-            (node.type === "element" && String(node.properties.src).startsWith("cloudinary:"))
+            (node.tagName === "img" && node.properties?.src?.startsWith("cloudinary:"))
           ) {
             parent.children[index] = picture(propertiesOf(node), cloudName);
           } else {
             walk(node);
           }
         } catch (error) {
+          if (error.fatal) throw error;
           file.fail(`Cloudinary picture: ${error.message}`, node);
         }
       }

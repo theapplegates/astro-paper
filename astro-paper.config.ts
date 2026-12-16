@@ -1,4 +1,3 @@
-import rehypeCloudinaryPicture from "./src/plugins/rehype-cloudinary-picture.mjs";
 import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({

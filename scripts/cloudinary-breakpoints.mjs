@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { log, error as logError } from "node:console";
 import { readFile, writeFile, rename, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { parseEnv, parseArgs } from "node:util";
@@ -147,7 +148,7 @@ export async function main(args = process.argv.slice(2)) {
     },
   });
   if (values.help) {
-    console.log(
+    log(
       'Upload: npm run cloudinary:breakpoints -- "src/images/blog/photo.jpg" --alt="Description"\nExisting asset: npm run cloudinary:breakpoints -- "images/blog/photo" --existing\nOptions: --public-id=ID --sizes=CSS --min-width=50 --max-width=1920 --bytes-step=20000 --max-images=20 --overwrite',
     );
     return;
@@ -169,7 +170,7 @@ export async function main(args = process.argv.slice(2)) {
   const apiSecret = env.CLOUDINARY_API_SECRET;
   if (!apiKey || !apiSecret)
     throw new Error(
-      "Add CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to .env.local first. See CLOUDINARY.md.",
+      "Add CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to .env.local first. See Astro-Cloudinary-JXL.md.",
     );
   const file = values.existing ? undefined : resolve(positionals[0]);
   if (file && !(await stat(file)).isFile()) throw new Error("The upload path must be a file.");
@@ -196,7 +197,7 @@ export async function main(args = process.argv.slice(2)) {
     bytesStep: Number(values["bytes-step"] ?? 20000),
     maxImages: Number(values["max-images"] ?? 20),
   });
-  console.log(
+  log(
     `${file ? "Uploading" : "Analyzing"} "${publicId}" in ${cloudName}; requesting JXL, AVIF and WebP breakpoints...`,
   );
   let result;
@@ -221,18 +222,15 @@ export async function main(args = process.argv.slice(2)) {
   const temporary = `${manifestPath}.${process.pid}.tmp`;
   await writeFile(temporary, JSON.stringify(manifest, null, 2) + "\n");
   await rename(temporary, manifestPath);
-  console.log("Saved src/data/cloudinary-images.json. Paste this into a Markdown post:\n");
-  console.log(
+  log("Saved src/data/cloudinary-images.json. Paste this into a Markdown post:\n");
+  log(
     `<cloudinary-picture src="${escapeAttribute(asset.publicId)}" cloud-name="${cloudName}" alt="${escapeAttribute(values.alt ?? "Describe this image")}" width="${asset.width}" height="${asset.height}" sizes="${escapeAttribute(asset.sizes)}"></cloudinary-picture>`,
-  );
-  console.log(
-    `\nFor a post cover, use:\ncoverImage: ${JSON.stringify(asset.publicId)}\ncoverAlt: ${JSON.stringify(values.alt ?? "Describe this image")}\ncoverCloudName: ${JSON.stringify(cloudName)}`,
   );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error) => {
-    console.error(`Cloudinary: ${error.message}`);
+    logError(`Cloudinary: ${error.message}`);
     process.exitCode = 1;
   });
 }

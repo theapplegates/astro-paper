@@ -9,6 +9,7 @@ import {
 } from "../src/lib/cloudinary-core.mjs";
 import manifest from "../src/data/cloudinary-images.json" with { type: "json" };
 import rehypeCloudinaryPicture from "../src/plugins/rehype-cloudinary-picture.mjs";
+import { checkCloudinary } from "../scripts/check-cloudinary.mjs";
 import {
   assetFromResponse,
   breakpointRequests,
@@ -245,7 +246,70 @@ test("existing-image analysis signs a form without transmitting the API secret",
   assert.equal(result, sample);
 });
 
-test("social previews use JPEG separately from page picture fallbacks", () => {
-  assert.match(getOgImageUrl("photo", { cloudName: "demo" }), /f_jpg,q_auto,w_1200,h_630/);
-  assert.doesNotMatch(getPictureData("photo", { width: 1200, height: 800 }).img.src, /f_jpg/);
+test("all delivery helpers restrict formats, including the social preview", () => {
+  assert.match(getOgImageUrl("photo", { cloudName: "demo" }), /f_webp,q_auto,w_1200,h_630/);
+  for (const format of ["auto", "jpg", "png", "gif", "webp,f_auto"]) {
+    assert.throws(() => getImageUrl("photo", { format }), /Unsupported image format/);
+    assert.throws(() => getSrcSet("photo", [320], { format }), /Unsupported image format/);
+  }
+  assert.throws(() => getImageUrl("photo", { quality: "auto,f_auto" }), /quality/);
+});
+
+test("a tall crop is capped by the original height and a single dimension preserves the ratio", () => {
+  const id = "test-cloud/blog/test";
+  manifest[id] = assetFromResponse(sample, "test-cloud", "75vw");
+  try {
+    const options = { cloudName: "test-cloud", width: 600, widths: [320, 800, 1600] };
+    const original = getPictureData("blog/test", options);
+    assert.equal(original.img.height, 400);
+    const portrait = getPictureData("blog/test", { ...options, height: 1200 });
+    for (const source of portrait.sources) {
+      assert.match(source.srcset, /w_400,h_800,c_fill.* 400w$/);
+      assert.equal(source.srcset.split(", ").length, 2);
+    }
+  } finally {
+    delete manifest[id];
+  }
+});
+
+test("the animated example keeps motion and stays within the verified frame limit", () => {
+  const id = "SatNaing/ezgif.com-gif-maker_2_hehtlm";
+  const options = { cloudName: "noezectz" };
+  const { img, sources } = getPictureData(id, options);
+  assert.deepEqual(sources.map(s => s.type), ["image/avif", "image/webp"]);
+  assert.match(img.src, /f_webp,q_auto,w_480,fl_awebp\//);
+  assert.equal(img.srcset, sources[1].srcset);
+  assert.equal(getImageUrl(id, options), img.src);
+  assert.equal(getSrcSet(id, [320, 480, 600], options), img.srcset);
+  assert.match(getOgImageUrl(id, options), /f_webp,q_auto,w_1200,h_630,c_fill,g_auto,pg_1\//);
+  for (const source of sources) {
+    assert.deepEqual(source.srcset.split(", ").map(s => s.split(" ")[1]), ["320w", "480w"]);
+  }
+});
+
+test("Markdown passes through fetch priority, an empty alt and the WebP fallback set", () => {
+  const tree = fromHtml('<cloudinary-picture src="x" width="800" height="600" alt="" fetchpriority="high" loading="eager"></cloudinary-picture>', { fragment: true });
+  rehypeCloudinaryPicture()(tree, failFile);
+  const children = tree.children[0].children;
+  const img = children.at(-1).properties;
+  assert.equal(img.fetchPriority, "high");
+  assert.equal(img.loading, "eager");
+  assert.equal(img.alt, "");
+  assert.equal(img.srcset, children.at(-2).properties.srcset);
+});
+
+test("built HTML rejects implicit, proxied, conflicting or mislabeled Cloudinary formats", () => {
+  const webp = getImageUrl("photo", { width: 320 });
+  const avif = getImageUrl("photo", { format: "avif", width: 640 });
+  checkCloudinary(`<picture><source type="image/avif" srcset="${avif} 640w"><img src="${webp}"></picture>`);
+  checkCloudinary('<img src="/photo.jpg"><a href="https://cloudinary.com/">Cloudinary</a>');
+  for (const markup of [
+    `<img src="${webp.replace("f_webp,", "")}">`,
+    `<img srcset="${webp} 320w, ${avif.replace("f_avif", "f_auto")} 640w">`,
+    `<source type="image/jxl" srcset="${avif} 640w">`,
+    `<img src="https://example.org/image?url=${encodeURIComponent(webp)}">`,
+    `<meta property="og:image" content="${webp.replace("f_webp", "f_jpg")}">`,
+    `<img src="${webp.replace("f_webp", "f_webp/f_auto")}">`,
+    '<cloudinary-picture src="photo"></cloudinary-picture>',
+  ]) assert.throws(() => checkCloudinary(markup), /Cloudinary/);
 });

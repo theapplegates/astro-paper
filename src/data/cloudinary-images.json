@@ -335,5 +335,127 @@
         1920
       ]
     }
+  },
+  "paulapplegate-com/breakpoints/lcqpoxfyb15sfbexw13b": {
+    "publicId": "breakpoints/lcqpoxfyb15sfbexw13b",
+    "cloudName": "paulapplegate-com",
+    "width": 4200,
+    "height": 5880,
+    "version": 1797027134
+  },
+  "noezectz/astro-paper/AstroPaper-logo-config_goff5l": {
+    "publicId": "astro-paper/AstroPaper-logo-config_goff5l",
+    "cloudName": "noezectz",
+    "width": 2684,
+    "height": 1282,
+    "version": 1663911318
+  },
+  "noezectz/SatNaing/terminal-screenshot_gu3kkc": {
+    "publicId": "SatNaing/terminal-screenshot_gu3kkc",
+    "cloudName": "noezectz",
+    "width": 2300,
+    "height": 1473,
+    "version": 1654754125
+  },
+  "noezectz/SatNaing/blog_at_cafe_ei1wf4": {
+    "publicId": "SatNaing/blog_at_cafe_ei1wf4",
+    "cloudName": "noezectz",
+    "width": 4000,
+    "height": 2250,
+    "version": 1653050141
+  },
+  "noezectz/SatNaing/satnaing-on-google_asflq6": {
+    "publicId": "SatNaing/satnaing-on-google_asflq6",
+    "cloudName": "noezectz",
+    "width": 1558,
+    "height": 618,
+    "version": 1648231400
+  },
+  "noezectz/SatNaing/satnaing-dev-share-on-facebook_1_zjoehx": {
+    "publicId": "SatNaing/satnaing-dev-share-on-facebook_1_zjoehx",
+    "cloudName": "noezectz",
+    "width": 1354,
+    "height": 858,
+    "version": 1653106955
+  },
+  "noezectz/SatNaing/ezgif.com-gif-maker_2_hehtlm": {
+    "publicId": "SatNaing/ezgif.com-gif-maker_2_hehtlm",
+    "cloudName": "noezectz",
+    "width": 600,
+    "height": 398,
+    "version": 1653108324,
+    "animated": true,
+    "sizes": "(max-width: 512px) calc(100vw - 2rem), 480px",
+    "widths": {
+      "avif": [
+        320,
+        480
+      ],
+      "webp": [
+        320,
+        480
+      ]
+    }
+  },
+  "paulapplegate-com/images/blog/tim-mossholder-pkOWaL-kGI4-unsplash": {
+    "publicId": "images/blog/tim-mossholder-pkOWaL-kGI4-unsplash",
+    "cloudName": "paulapplegate-com",
+    "width": 4401,
+    "height": 6600,
+    "version": 1797385204,
+    "sizes": "(max-width: 48rem) calc(100vw - 2rem), 46rem",
+    "widths": {
+      "jxl": [
+        50,
+        323,
+        496,
+        544,
+        1019,
+        1040,
+        1153,
+        1264,
+        1368,
+        1458,
+        1545,
+        1638,
+        1753,
+        1764,
+        1890,
+        1910,
+        1920
+      ],
+      "avif": [
+        50,
+        295,
+        519,
+        728,
+        912,
+        1116,
+        1291,
+        1517,
+        1746,
+        1913,
+        1920
+      ],
+      "webp": [
+        50,
+        394,
+        565,
+        726,
+        898,
+        956,
+        1043,
+        1174,
+        1287,
+        1382,
+        1470,
+        1559,
+        1642,
+        1797,
+        1863,
+        1912,
+        1920
+      ]
+    }
   }
 }

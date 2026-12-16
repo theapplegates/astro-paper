@@ -1,3 +1,5 @@
+Original implementation notes (historical)
+
 Commit f486617
 f4866178c48b9340a7ec776baadb476bc120d5fc
 
@@ -34,11 +36,13 @@ All displayed Cloudinary photos use this order, with a responsive `srcset` for e
 3. `<source type="image/webp">` — explicit `f_webp` URLs.
 4. `<img>` — WebP `src` and WebP `srcset` as the final fallback.
 
-There is no `f_auto`. `q_auto` remains enabled for image quality. The browser chooses the first supported format, then an appropriate candidate width using `sizes` and display density. It does not download all three formats. A failed image request does not cause `<picture>` to retry the next format.
+The format is always explicit. `q_auto` controls quality only. The browser chooses the first supported format, then an appropriate candidate width using `sizes` and display density. It does not download all three formats. A failed image request does not cause `<picture>` to retry the next format.
+
+The animated portfolio example uses AVIF and WebP with `fl_awebp`. Cloudinary returned a single frame for JXL and rejected the full 600px animation. The manifest marks this asset with `"animated": true` and lists the verified widths of 320px and 480px for both formats. Keep these limits when editing this example. See [Cloudinary’s animation guide](https://cloudinary.com/documentation/animated_images#converting_an_existing_animated_image_to_other_animated_formats).
 
 ## Complete workflow
 
-1. Run `npm install`. Use Node 22.12 or newer.
+1. Use the Node version in `.nvmrc` and run `npm ci`. Existing posts build without credentials. Steps 2–5 cover adding a new photo.
 
 2. Create `.env.local` in the project root with:
 
@@ -60,7 +64,7 @@ There is no `f_auto`. `q_auto` remains enabled for image quality. The browser ch
 
    This uploads as public ID `images/blog/photo`, asks Cloudinary to analyze **each format separately**, and saves its returned widths in `src/data/cloudinary-images.json`. No Sharp conversion is used. Cloudinary retains the generated breakpoint variants; this uses your Cloudinary transformation/storage allowance. Run uploads one at a time, including in batch loops.
 
-5. Copy the `<cloudinary-picture ...></cloudinary-picture>` snippet printed by the command into a post under `src/content/blog/` (a post's `index.md` or `index.mdx`). Keep a blank line before and after it. **No import and no MDX conversion are needed.** Restart the dev server after generating a new manifest entry if it is already running.
+5. Copy the `<cloudinary-picture ...></cloudinary-picture>` snippet printed by the command into a Markdown or MDX post under `src/content/posts/`. Keep a blank line before and after it. **No import and no MDX conversion are needed.** Restart the dev server after generating a new manifest entry if it is already running.
 
    Once an image is in the manifest, this shorter Markdown form also works:
 
@@ -73,10 +77,12 @@ There is no `f_auto`. `q_auto` remains enabled for image quality. The browser ch
 6. Preview and verify:
 
    ```bash
-   npm run dev
-   node --test tests/cloudinary.test.mjs
+   npm test
    npm run build
+   npm run dev
    ```
+
+   The build checks Cloudinary URLs in generated image tags, preloads and social metadata. If it flags a direct or proxied image, use the custom tag with the original public ID and cloud name.
 
    Commit the post and `src/data/cloudinary-images.json` with your site changes. Upload credentials are unnecessary on the hosting service. If using another cloud, configure the same public cloud name when building there.
 
@@ -122,9 +128,11 @@ import CloudinaryImage from "@/components/CloudinaryImage.astro";
 
 The default prose `sizes` hint, `(max-width: 48rem) calc(100vw - 2rem), 46rem`, matches this theme's 48rem layout with 1rem of padding on each side (46rem for the photo). Use `sizes="100vw"` for a full-width image, or supply a hint matching your layout. Avoid separate WebP preload hints for a picture that may select JXL or AVIF; these can download an extra format.
 
+For different crops by viewport, use `Picture.astro` with `src` set to the public ID. For example, `devices="768|50|16:9,0|100|1:1"` uses a half-viewport landscape image from 768px up and a full-viewport square image below that. Match the CSS widths to these hints. Each crop has its own sources, and the smallest crop supplies the responsive WebP fallback. The component uses the shared Cloudinary helpers and accepts `breakpoints` to override the saved widths.
+
 ## Social previews
 
-`getOgImageUrl` in `src/lib/cloudinary.ts` builds one explicit JPEG URL for social metadata (`og:image` and `twitter:image`) for crawlers. This is separate from displayed blog images and is not an extra fallback in their `<picture>` elements. Post cards and heroes in this theme continue to use the local `thumbnail` frontmatter image through `astro:assets`.
+`getOgImageUrl` in `src/lib/cloudinary.ts` builds a 1200 × 630 WebP URL for social metadata. For a Cloudinary `ogImage` in post frontmatter, use the full URL with an explicit `f_webp` transformation. The theme’s existing local previews and generated PNGs are independent of Cloudinary.
 
 ## Files
 
@@ -136,8 +144,9 @@ The default prose `sizes` hint, `(max-width: 48rem) calc(100vw - 2rem), 46rem`, 
 | `src/components/CloudinaryImage.astro`      | Responsive Astro picture component                         |
 | `src/plugins/rehype-cloudinary-picture.mjs` | Import-free Markdown image support                         |
 | `scripts/cloudinary-breakpoints.mjs`        | Upload and per-format breakpoint analysis                  |
-| `astro.config.mjs`                          | Markdown plugin registration                               |
-| `.env.example`                              | Configuration template                                     |
+| `astro.config.ts`                           | Markdown and MDX plugin registration                       |
+| `src/components/Picture.astro`              | Responsive images with optional device-specific crops      |
+| `scripts/check-cloudinary.mjs`              | Format checks on generated HTML                            |
 | `src/styles/global.css`                     | The `.cloudinary-picture` rules                            |
 | `tests/cloudinary.test.mjs`                 | Format, crop, Markdown, and upload contract tests          |
 

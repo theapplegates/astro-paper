@@ -5,7 +5,8 @@ export interface CloudinaryOptions {
   height?: number;
   cloudName?: string;
   format?: "jxl" | "avif" | "webp";
-  crop?: "fill" | "scale" | "crop" | "thumb" | "pad";
+  crop?: "fill" | "limit" | "scale" | "crop" | "thumb" | "pad";
+  quality?: "auto" | number;
   gravity?: "auto" | "face" | "center" | "north" | "south";
   blur?: number;
   grayscale?: boolean;

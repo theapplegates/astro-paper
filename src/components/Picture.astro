@@ -1,53 +1,26 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import {
-  getCldImageUrl,
-  type GetCldImageUrlOptions,
-} from "astro-cloudinary/helpers";
+import { getPictureData, type CloudinaryOptions } from "../lib/cloudinary";
+import { normalizeWidths } from "../lib/cloudinary-core.mjs";
 
-type CloudinaryFormat = "jxl" | "avif" | "webp";
-type CloudinaryBreakpoint = number | { width: number };
-type CloudinaryBreakpointSet =
-  | CloudinaryBreakpoint[]
-  | { breakpoints: CloudinaryBreakpoint[] };
-type ImageAttrs = Omit<
+type Breakpoint = number | { width: number };
+type Breakpoints = Breakpoint[] | { breakpoints: Breakpoint[] } | string;
+type Device = { minWidth: number; vw: number; aspectRatio: string };
+type Props = Omit<
   HTMLAttributes<"img">,
-  "src" | "srcset" | "alt" | "width" | "height" | "sizes"
->;
-type Transformations = Omit<
-  GetCldImageUrlOptions,
-  "src" | "width" | "height" | "format"
->;
-
-/** One art-direction device: a viewport floor, a `sizes` portion (vw), and a crop ratio. */
-type DeviceAspectRatio = string; // "original" | "16:9" | "4:3" | "1:1" | ...
-type DeviceSpec = {
-  minWidth: number; // 0 = smallest device (becomes the <img> fallback)
-  vw: number; // portion of the viewport the image occupies -> sizes
-  aspectRatio: DeviceAspectRatio; // "original" preserves the source ratio
-};
-
-type DeviceInput = DeviceSpec[] | string;
-
-type Props = {
+  "src" | "srcset" | "width" | "height" | "sizes"
+> & {
   src: string;
   alt: string;
   width: number | string;
   height: number | string;
-  // Either `sizes` (simple responsive) or `devices` (art direction) is required.
+  cloudName?: string;
   sizes?: string;
-  devices?: DeviceInput;
-  // In .md posts (no MDX) this arrives as a string; in .mdx it can be an array.
-  breakpoints: CloudinaryBreakpointSet | string;
+  devices?: Device[] | string;
+  breakpoints?: Breakpoints;
   pictureClass?: string;
-  "picture-class"?: string;   // <-- add this line
-	transformations?: Transformations;
-  } & ImageAttrs;
-const FORMAT_ORDER: CloudinaryFormat[] = ["jxl", "avif", "webp"];
-const MIME_TYPES: Record<CloudinaryFormat, string> = {
-  jxl: "image/jxl",
-  avif: "image/avif",
-  webp: "image/webp",
+  "picture-class"?: string;
+  transformations?: Omit<CloudinaryOptions, "width" | "height" | "format">;
 };
 
 const {
@@ -55,11 +28,10 @@ const {
   alt,
   width,
   height,
+  cloudName,
   sizes,
   devices,
   breakpoints,
-  // Accept both `pictureClass` (JSX) and `picture-class` (markup) so the
-  // class actually lands on the <picture> instead of leaking onto <img>.
   pictureClass,
   "picture-class": pictureClassKebab,
   transformations = {},
@@ -68,284 +40,114 @@ const {
   ...attrs
 } = Astro.props;
 
-const pictureClassName = pictureClass ?? pictureClassKebab;
+if (typeof alt !== "string") throw new Error(`Missing alt text for "${src}".`);
 
-if (!alt) {
-  throw new Error(`Cloudinary <Picture> requires an alt for src: "${src}".`);
-}
-
-const intrinsicWidth = Number(width);
-const intrinsicHeight = Number(height);
-
-// Accept an array, a { breakpoints: [...] } wrapper, a JSON array string
-// ("[200, 382]"), or a comma-separated string of widths ("200, 382, 527").
-function toBreakpointList(
-  input: CloudinaryBreakpointSet | string | undefined
-): CloudinaryBreakpoint[] | undefined {
-  if (input === undefined || input === null || input === "") return undefined;
+function parseWidths(input: Breakpoints): number[] {
   if (typeof input === "string") {
-    const trimmed = input.trim();
-    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-      try {
-        const parsed: unknown = JSON.parse(trimmed);
-        if (Array.isArray(parsed)) return parsed as CloudinaryBreakpoint[];
-      } catch {
-        /* fall through to comma split */
-      }
-    }
-    return trimmed
-      .split(",")
-      .map((value) => Number(value.trim()))
-      .filter((value) => Number.isFinite(value));
+    const value = input.trim();
+    if (/^[\[{]/.test(value)) return parseWidths(JSON.parse(value));
+    return normalizeWidths(value.split(",").map(Number));
   }
-  return Array.isArray(input) ? input : input.breakpoints;
+  const list = Array.isArray(input) ? input : input.breakpoints;
+  return normalizeWidths(
+    list.map(bp => (typeof bp === "number" ? bp : bp.width))
+  );
 }
 
-// Accept a DeviceSpec[], a JSON array string, or a compact
-// "minWidth|vw|aspectRatio,..." string (e.g. "1200|40|original,992|60|16:9").
-function toDeviceList(input: DeviceInput | undefined): DeviceSpec[] | undefined {
-  if (input === undefined || input === null || input === "") return undefined;
-  if (Array.isArray(input)) {
-    return input
-      .map((d) => ({
-        minWidth: Number(d.minWidth ?? (d as Record<string, unknown>).min_width),
-        vw: Number(d.vw),
-        aspectRatio:
-          String(d.aspectRatio ?? (d as Record<string, unknown>).ratio ?? "original") ||
-          "original",
-      }))
-      .filter(
-        (d) =>
-          Number.isFinite(d.minWidth) &&
-          d.minWidth >= 0 &&
-          Number.isFinite(d.vw) &&
-          d.vw > 0
-      );
+// Accept the original compact "1200|40|original,0|100|1:1" and JSON forms.
+function parseDevices(input: Device[] | string): Device[] {
+  if (typeof input === "string") {
+    if (input.trim().startsWith("[")) return parseDevices(JSON.parse(input));
+    return parseDevices(
+      input.split(",").map(part => {
+        const [minWidth, vw, ratio] = part.split("|");
+        return {
+          minWidth: Number(minWidth),
+          vw: Number(vw),
+          aspectRatio: ratio?.trim() || "original",
+        };
+      })
+    );
   }
-  const trimmed = (input as string).trim();
-  if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-    try {
-      const parsed: unknown = JSON.parse(trimmed);
-      if (Array.isArray(parsed)) return toDeviceList(parsed as DeviceSpec[]);
-    } catch {
-      /* fall through to compact parse */
-    }
-  }
-  return trimmed
-    .split(",")
-    .map((part) => {
-      const seg = part.trim().split("|");
+  return input
+    .map((item: Device & { min_width?: number; ratio?: string }) => {
+      const minWidth = Number(item.minWidth ?? item.min_width);
+      const vw = Number(item.vw);
+      if (
+        !Number.isFinite(minWidth) ||
+        minWidth < 0 ||
+        !Number.isFinite(vw) ||
+        vw <= 0
+      )
+        throw new Error(`Invalid device widths for "${src}".`);
       return {
-        minWidth: Number(seg[0]),
-        vw: Number(seg[1]),
-        aspectRatio: (seg[2] ?? "").trim() || "original",
+        minWidth,
+        vw,
+        aspectRatio: item.aspectRatio || item.ratio || "original",
       };
     })
-    .filter(
-      (d) =>
-        Number.isFinite(d.minWidth) &&
-        d.minWidth >= 0 &&
-        Number.isFinite(d.vw) &&
-        d.vw > 0
-    );
+    .sort((a, b) => b.minWidth - a.minWidth);
 }
 
-const breakpointList = toBreakpointList(breakpoints);
-
-if (!breakpointList || breakpointList.length === 0) {
-  throw new Error(
-    `Cloudinary breakpoints are missing or empty for src: "${src}". Run "npm run cloudinary:breakpoints -- src/assets/images/<file>" and pass the generated widths.`
-  );
-}
-
-const getBreakpointWidth = (breakpoint: CloudinaryBreakpoint) =>
-  typeof breakpoint === "number" ? breakpoint : breakpoint.width;
-
-const normalizedBreakpoints = [
-  ...new Set(
-    breakpointList
-      .map(getBreakpointWidth)
-      .filter((breakpoint) => Number.isFinite(breakpoint) && breakpoint > 0)
-      .concat(intrinsicWidth)
-      .filter((breakpoint) => Number.isFinite(breakpoint) && breakpoint > 0)
-  ),
-].sort((a, b) => a - b);
-
-if (normalizedBreakpoints.length === 0) {
-  throw new Error(
-    `Cloudinary breakpoints are required for "${src}". Run "npm run cloudinary:breakpoints -- src/assets/images/<file>" and pass the generated widths.`
-  );
-}
-
-const deviceList = toDeviceList(devices);
-const hasDevices = !!deviceList && deviceList.length > 0;
-
-if (!hasDevices && (!sizes || String(sizes).trim() === "")) {
-  throw new Error(
-    `Cloudinary <Picture> for src: "${src}" needs either "sizes" or "devices". Pass "devices" for art direction (run npm run cloudinary:breakpoints).`
-  );
-}
-
-// Per-device Cloudinary transform. "original" keeps the source ratio (limit);
-// any "W:H" ratio crops with fill + auto gravity for a smart focal point.
-function deviceTransformations(device: DeviceSpec): Transformations {
-  if (!device.aspectRatio || device.aspectRatio === "original") {
-    return { crop: "limit" };
-  }
-  return {
-    crop: "fill",
-    aspectRatio: device.aspectRatio as Transformations["aspectRatio"],
-    gravity: "auto" as Transformations["gravity"],
-  };
-}
-
-// Largest width we can request for a device's crop without upscaling the
-// source (clamps by the ratio's shorter side).
-function maxDeviceWidth(device: DeviceSpec): number {
-  if (!device.aspectRatio || device.aspectRatio === "original") {
-    return intrinsicWidth;
-  }
-  const match = device.aspectRatio.match(/^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/);
-  if (match) {
-    const w = Number(match[1]);
-    const h = Number(match[2]);
-    return Math.min(intrinsicWidth, Math.round((intrinsicHeight * w) / h));
-  }
-  return intrinsicWidth;
-}
-
-// Pixel height for a given width once a crop ratio is applied (drives the
-// <img> fallback dimensions so the box reserves the right space, no CLS).
-function ratioHeight(
-  targetWidth: number,
-  aspectRatio: DeviceAspectRatio,
-  sourceWidth: number,
-  sourceHeight: number
-): number {
-  if (!aspectRatio || aspectRatio === "original") {
-    return Math.round((targetWidth * sourceHeight) / sourceWidth);
-  }
-  const match = aspectRatio.match(/^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/);
-  if (match) {
-    return Math.round((targetWidth * Number(match[2])) / Number(match[1]));
-  }
-  return Math.round((targetWidth * sourceHeight) / sourceWidth);
-}
-
-// Build the `sizes` string from devices (largest viewport first, smallest as
-// the bare fallback), mirroring the script's buildSizes().
-function buildSizesFromDevices(list: DeviceSpec[]): string {
-  const sorted = [...list].sort((a, b) => a.minWidth - b.minWidth);
-  const smallest = sorted[0];
-  const rest = sorted.slice(1).sort((a, b) => b.minWidth - a.minWidth);
-  const clauses = rest.map((d) => `(min-width: ${d.minWidth}px) ${d.vw}vw`);
-  return [...clauses, `${smallest.vw}vw`].join(", ");
-}
-
-const createUrl = (
-  format: CloudinaryFormat,
-  breakpointWidth: number,
-  extraTransforms: Transformations = {}
-) =>
-  getCldImageUrl({
-    crop: "limit",
-    quality: "auto",
-    ...transformations,
-    ...extraTransforms,
-    src,
-    width: breakpointWidth,
-    format,
-  });
-
-const createSrcSet = (
-  format: CloudinaryFormat,
-  extraTransforms: Transformations = {}
-) =>
-  normalizedBreakpoints
-    .map(
-      (breakpointWidth) =>
-        `${createUrl(format, breakpointWidth, extraTransforms)} ${breakpointWidth}w`
-    )
-    .join(", ");
-
-// Widths available for a device's crop (no upscaling past the source).
-const deviceWidths = (device: DeviceSpec) => {
-  const cap = maxDeviceWidth(device);
-  const widths = normalizedBreakpoints.filter((w) => w <= cap);
-  return widths.length > 0 ? widths : [Math.min(intrinsicWidth, cap)];
+const widths = breakpoints == null ? undefined : parseWidths(breakpoints);
+const deviceList = devices ? parseDevices(devices) : [];
+const originalWidth = Number(width);
+const originalHeight = Number(height);
+const options = {
+  ...transformations,
+  cloudName: cloudName ?? transformations.cloudName,
+  width: originalWidth,
+  height: originalHeight,
+  widths,
+  sizes,
+  crop: transformations.crop ?? "limit",
 };
 
-const createDeviceSrcSet = (format: CloudinaryFormat, device: DeviceSpec) =>
-  deviceWidths(device)
-    .map(
-      (breakpointWidth) =>
-        `${createUrl(format, breakpointWidth, deviceTransformations(device))} ${breakpointWidth}w`
-    )
-    .join(", ");
-
-// --- Simple responsive mode (single crop, one srcset per format) ---
-const simpleSizes = sizes ? String(sizes) : "";
-const simpleFallbackSrc = createUrl("webp", intrinsicWidth);
-
-// --- Art-direction mode (per-device crops via <source media>) ---
-let artSizes = "";
-let fallbackSrc = simpleFallbackSrc;
-let fallbackWidth = intrinsicWidth;
-let fallbackHeight = intrinsicHeight;
-let artSources:
-  | { media: string; type: string; sizes: string; srcset: string }[]
-  | undefined;
-
-if (hasDevices && deviceList) {
-  const sortedAsc = [...deviceList].sort((a, b) => a.minWidth - b.minWidth);
-  const smallestDevice = sortedAsc[0];
-  const sourceDevices = sortedAsc.slice(1).sort((a, b) => b.minWidth - a.minWidth);
-
-  artSizes = buildSizesFromDevices(deviceList);
-  artSources = sourceDevices.flatMap((d) =>
-    FORMAT_ORDER.map((format) => ({
-      media: `(min-width: ${d.minWidth}px)`,
-      type: MIME_TYPES[format],
-      sizes: artSizes,
-      srcset: createDeviceSrcSet(format, d),
-    }))
+function devicePicture(device: Device) {
+  const sizes = `${device.vw}vw`;
+  if (device.aspectRatio === "original") {
+    return getPictureData(src, { ...options, sizes, crop: "limit" });
+  }
+  const match = device.aspectRatio.match(
+    /^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/
   );
-
-  fallbackWidth = Math.min(intrinsicWidth, maxDeviceWidth(smallestDevice));
-  fallbackSrc = createUrl("webp", fallbackWidth, deviceTransformations(smallestDevice));
-  fallbackHeight = ratioHeight(
-    fallbackWidth,
-    smallestDevice.aspectRatio,
-    intrinsicWidth,
-    intrinsicHeight
-  );
+  if (!match || Number(match[1]) <= 0 || Number(match[2]) <= 0)
+    throw new Error(
+      `Invalid aspect ratio for "${src}". Use "original" or "W:H".`
+    );
+  const ratio = Number(match[1]) / Number(match[2]);
+  const width = Math.min(originalWidth, Math.round(originalHeight * ratio));
+  return getPictureData(src, {
+    ...options,
+    sizes,
+    crop: "fill",
+    width,
+    height: Math.max(1, Math.round(width / ratio)),
+  });
 }
+
+// First matching source wins. Keep all formats together at each breakpoint,
+// including the smallest viewport, whose WebP set also backs the img element.
+const smallest = deviceList.pop();
+const fallback = smallest
+  ? devicePicture(smallest)
+  : getPictureData(src, options);
+const largerSources = deviceList.flatMap(device => {
+  const { sources, img } = devicePicture(device);
+  return sources.map(source => ({
+    ...source,
+    media: `(min-width: ${device.minWidth}px)`,
+    width: img.width,
+    height: img.height,
+  }));
+});
 ---
 
-<picture class={pictureClassName}>
+<picture class={pictureClass ?? pictureClassKebab}>
   {
-    hasDevices && artSources ? (
-      artSources.map((s) => (
-        <source type={s.type} media={s.media} sizes={s.sizes} srcset={s.srcset} />
-      ))
-    ) : (
-      FORMAT_ORDER.map((format) => (
-        <source
-          type={MIME_TYPES[format]}
-          sizes={simpleSizes}
-          srcset={createSrcSet(format)}
-        />
-      ))
-    )
+    [...largerSources, ...fallback.sources].map(source => (
+      <source {...source} />
+    ))
   }
-  <img
-    {...attrs}
-    src={hasDevices ? fallbackSrc : simpleFallbackSrc}
-    alt={alt}
-    width={hasDevices ? fallbackWidth : intrinsicWidth}
-    height={hasDevices ? fallbackHeight : intrinsicHeight}
-    sizes={hasDevices ? artSizes : simpleSizes}
-    loading={loading}
-    decoding={decoding}
-  />
+  <img {...attrs} {...fallback.img} {alt} {loading} {decoding} />
 </picture>
