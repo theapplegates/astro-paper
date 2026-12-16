@@ -111,7 +111,7 @@ export const GET: APIRoute = async ({ props, url }) => {
                       type: "p",
                       props: {
                         style: {
-                          fontSize: 72,
+                          fontSize: 71,
                           fontWeight: "bold",
                           margin: "17px 0 0",
                           maxHeight: "80%",
@@ -128,7 +128,7 @@ export const GET: APIRoute = async ({ props, url }) => {
                           justifyContent: "space-between",
                           width: "100%",
                           marginBottom: "8px",
-                          fontSize: 28,
+                          fontSize: 27,
                         },
                         children: [
                           {

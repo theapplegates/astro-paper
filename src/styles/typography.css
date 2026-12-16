@@ -1,9 +1,49 @@
 @plugin "@tailwindcss/typography";
 
 @layer base {
+  body {
+    font-size: var(--text-base);
+  }
+
+  /* Relative sizes already inherit part of the reduction from their parent. */
+  small {
+    font-size: calc(80% - 0.2 * var(--type-reduction));
+  }
+
+  sub,
+  sup {
+    font-size: calc(75% - 0.25 * var(--type-reduction));
+  }
+
   /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
     @apply prose;
+    font-size: var(--text-base);
+
+    h1 {
+      font-size: var(--text-4xl);
+    }
+
+    h2 {
+      font-size: var(--text-2xl);
+    }
+
+    h3,
+    .lead {
+      font-size: var(--text-xl);
+    }
+
+    :where(kbd, code, pre, table, figcaption) {
+      font-size: calc(0.875em - 0.125 * var(--type-reduction));
+    }
+
+    :where(h3 code) {
+      font-size: calc(0.9em - 0.1 * var(--type-reduction));
+    }
+
+    :where(pre code) {
+      font-size: inherit;
+    }
 
     h1,
     h2,

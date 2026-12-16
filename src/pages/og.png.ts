@@ -103,7 +103,7 @@ export const GET: APIRoute = async context => {
                             type: "p",
                             props: {
                               style: {
-                                fontSize: 72,
+                                fontSize: 71,
                                 fontWeight: "bold",
                                 margin: "0 0 31px",
                                 width: "100%",
@@ -114,7 +114,7 @@ export const GET: APIRoute = async context => {
                           {
                             type: "p",
                             props: {
-                              style: { fontSize: 28, margin: 0, width: "100%" },
+                              style: { fontSize: 27, margin: 0, width: "100%" },
                               children: config.site.description,
                             },
                           },
@@ -129,7 +129,7 @@ export const GET: APIRoute = async context => {
                           justifyContent: "flex-end",
                           width: "100%",
                           marginBottom: "8px",
-                          fontSize: 28,
+                          fontSize: 27,
                         },
                         children: {
                           type: "span",

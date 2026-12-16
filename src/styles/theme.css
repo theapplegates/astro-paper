@@ -14,6 +14,27 @@
   --font-pixel-square: var(--font-geist-pixel-square);
 }
 
+/* Reduce type without changing rem-based layout, spacing or image sizes. */
+:root {
+  --type-reduction: 1px;
+}
+
+@theme {
+  --text-xs: calc(0.75rem - var(--type-reduction));
+  --text-sm: calc(0.875rem - var(--type-reduction));
+  --text-base: calc(1rem - var(--type-reduction));
+  --text-lg: calc(1.125rem - var(--type-reduction));
+  --text-xl: calc(1.25rem - var(--type-reduction));
+  --text-2xl: calc(1.5rem - var(--type-reduction));
+  --text-3xl: calc(1.875rem - var(--type-reduction));
+  --text-4xl: calc(2.25rem - var(--type-reduction));
+  --text-5xl: calc(3rem - var(--type-reduction));
+  --text-6xl: calc(3.75rem - var(--type-reduction));
+  --text-7xl: calc(4.5rem - var(--type-reduction));
+  --text-8xl: calc(6rem - var(--type-reduction));
+  --text-9xl: calc(8rem - var(--type-reduction));
+}
+
 /* Light theme values */
 :root,
 [data-theme="light"] {
