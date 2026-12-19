@@ -17,7 +17,7 @@ description: New feature in AstroPaper v1.4.0, introducing dynamic OG image gene
 
 New feature in AstroPaper v1.4.0, introducing dynamic OG image generation for blog posts.
 
-![Dynamic OG image generation in AstroPaper blog posts](/posts/dynamic-og-image-generation-in-astropaper-blog-posts/index.png)
+![Dynamic OG image generation in AstroPaper blog posts](jimp:dynamic-og-demo)
 
 ## Intro
 
@@ -46,7 +46,7 @@ Dynamic OG images will be generated at build time for blog posts that:
 
 Dynamic OG images include _the blog post title_, _author name_, and _site title_. Author name and site title are retrieved from `site.author` and `site.title` in `astro-paper.config.ts`. The title is generated from the blog post frontmatter `title`.
 
-![Example Dynamic OG Image link](https://user-images.githubusercontent.com/53733092/209704501-e9c2236a-3f4d-4c67-bab3-025aebd63382.png)
+![Example Dynamic OG Image link](jimp:og-link)
 
 ### Issue with Non-Latin Characters
 

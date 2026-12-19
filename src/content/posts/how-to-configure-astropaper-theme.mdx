@@ -140,7 +140,7 @@ The side table of contents uses the space left beside the column, so a wider col
 
 ## Configuring logo or title
 
-<cloudinary-picture src="astro-paper/AstroPaper-logo-config_goff5l" cloud-name="noezectz" alt="An arrow pointing at the website logo"></cloudinary-picture>
+<jimp-picture src="logo-config" alt="An arrow pointing at the website logo"></jimp-picture>
 
 There are 3 options you can do:
 
@@ -207,7 +207,7 @@ With this approach, you can still adjust your image's appearance using CSS class
 
 ## Configuring social links
 
-![An arrow pointing at social link icons](https://github.com/user-attachments/assets/8b895400-d088-442f-881b-02d2443e00cf)
+![An arrow pointing at social link icons](jimp:social-icons)
 
 Social links are configured in the `socials` array inside `astro-paper.config.ts`. Each entry requires a `name` matching an SVG filename in `src/assets/icons/socials/` and a `url`:
 
@@ -227,7 +227,7 @@ To add a social not in the defaults, add its SVG icon to `src/assets/icons/socia
 
 ## Configuring share links
 
-![An arrow pointing at share link icons](https://github.com/user-attachments/assets/4f930b68-b625-45df-8c41-e076dd2b838e)
+![An arrow pointing at share link icons](jimp:share-icons)
 
 Share links are configured in the `shareLinks` array. Each entry requires a `name` (matching an SVG in `src/assets/icons/socials/`) and a base `url` to which the post URL is appended:
 
