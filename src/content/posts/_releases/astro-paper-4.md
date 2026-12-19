@@ -4,7 +4,7 @@ pubDatetime: 2024-01-04T09:30:41.816Z
 title: AstroPaper 4.0
 slug: "astro-paper-v4"
 featured: false
-ogImage: ../../../assets/images/AstroPaper-v4.png
+ogImage: jimp:AstroPaper-v4
 tags:
   - release
 description: "AstroPaper v4: ensuring a smoother and more feature-rich blogging experience."
@@ -12,7 +12,7 @@ description: "AstroPaper v4: ensuring a smoother and more feature-rich blogging 
 
 Hello everyone! Wishing you a happy New Year 🎉 and all the best for 2024! We're excited to announce the release of AstroPaper v4, a significant update that introduces a range of new features, improvements, and bug fixes to elevate your blogging experience. A big thank you to all the contributors for their valuable input and efforts in making version 4 possible!
 
-![AstroPaper v4](@/assets/images/AstroPaper-v4.png)
+![AstroPaper v4](jimp:AstroPaper-v4)
 
 ## Major Changes
 
@@ -20,7 +20,7 @@ Hello everyone! Wishing you a happy New Year 🎉 and all the best for 2024! We'
 
 AstroPaper now leverages the power and capabilities of Astro v4. However, it’s a subtle upgrade and won’t break most Astro users.
 
-![Astro v4](https://astro.build/_astro/header-astro-4.YunweN9V_OmV0l.webp)
+![Astro v4](jimp:astro-4)
 
 ### Replace `postSlug` with Astro Content `slug` [#197](https://github.com/satnaing/astro-paper/pull/197)
 
@@ -58,7 +58,7 @@ Read more about VSCode Snippets [here](https://code.visualstudio.com/docs/editor
 
 Keep readers informed about the latest updates by displaying the modified datetime in blog posts. This not only instills user trust in the freshness of the articles but also contributes to improved SEO for the blog.
 
-![Last Modified Date feature in AstroPaper](https://github.com/satnaing/astro-paper/assets/53733092/cc89585e-148e-444d-9da1-0d496e867175)
+![Last Modified Date feature in AstroPaper](jimp:last-modified)
 
 You can add a `modDatetime` to your blog post if you've made modifications. Now, the sorting behavior of the posts is slightly different. All posts are sorted by both `pubDatetime` and `modDatetime`. If a post has both a `pubDatetime` and `modDatetime`, its sorting position will be determined by the `modDatetime`. If not, only `pubDatetime` will be considered to determine the post's sorting order.
 
@@ -66,7 +66,7 @@ You can add a `modDatetime` to your blog post if you've made modifications. Now,
 
 Enhance user navigation on your blog detail post with the newly implemented back-to-top button.
 
-![Back to top button in AstroPaper](https://github.com/satnaing/astro-paper/assets/53733092/79854957-7877-4f19-936e-ad994b772074)
+![Back to top button in AstroPaper](jimp:back-to-top)
 
 ### Add Pagination in Tag Posts [#201](https://github.com/satnaing/astro-paper/pull/201)
 
@@ -90,7 +90,7 @@ Managing your AstroPaper environment is now easier than ever with the addition o
 
 To improve clarity, user experience and SEO, titles (`Tag: some-tag`) in tag page are no longer slugified (`Tag: Some Tag`).
 
-![Unslugified Tag Names](https://github.com/satnaing/astro-paper/assets/53733092/2fe90d6e-ec52-467b-9c44-95009b3ae0b7)
+![Unslugified Tag Names](jimp:tag-names)
 
 ### Implement 100svh for Min-Height ([79d569d](https://github.com/satnaing/astro-paper/commit/79d569d053036f2113519f41b0d257523d035b76))
 

@@ -5,7 +5,6 @@ import {
   svgoOptimizer,
 } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-import { loadEnv } from "vite";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
@@ -21,15 +20,8 @@ import {
   inlineTocDeprecation,
   rehypeInlineToc,
 } from "./src/utils/rehypeInlineToc";
-import rehypeCloudinaryPicture from "./src/plugins/rehype-cloudinary-picture.mjs";
+import rehypeJimpPicture from "./src/plugins/rehype-jimp-picture.mjs";
 import config from "./astro-paper.config";
-
-// Astro evaluates this config before exposing .env values to components.
-const { PUBLIC_CLOUDINARY_CLOUD_NAME } = loadEnv(
-  process.env.NODE_ENV ?? "development",
-  process.cwd(),
-  "PUBLIC_CLOUDINARY_"
-);
 
 export default defineConfig({
   site: config.site.url,
@@ -57,10 +49,7 @@ export default defineConfig({
         rehypeHeadingIds,
         rehypeInlineToc,
         rehypeCallouts,
-        [
-          rehypeCloudinaryPicture,
-          { cloudName: PUBLIC_CLOUDINARY_CLOUD_NAME },
-        ],
+        rehypeJimpPicture,
         rehypeTableWrapper,
       ],
     }),

@@ -21,7 +21,7 @@ timezone: "Asia/Yangon"
 
 Developing a terminal-like website using ReactJS, TypeScript and Styled-Components. Includes features like autocomplete, multiple themes, command hints etc.
 
-<cloudinary-picture src="SatNaing/terminal-screenshot_gu3kkc" cloud-name="noezectz" alt="Sat Naing's Terminal Portfolio"></cloudinary-picture>
+<jimp-picture src="terminal" alt="Sat Naing's Terminal Portfolio"></jimp-picture>
 
 ## Intro
 
@@ -57,25 +57,25 @@ Here are some features of the project.
 
 Users can change multiple themes. At the time of writing this post, there are 5 themes; and more themes will probably be added in the future. The selected theme is saved in local storage so that the theme won’t change on page refresh.
 
-![Setting different theme](https://i.ibb.co/fSTCnWB/terminal-portfolio-multiple-themes.gif)
+![Setting different theme](jimp:terminal-themes)
 
 ### Command-line Completion
 
 To look and feel as close to the actual terminal as possible, I put a command-line completion feature which auto fills in partially typed commands by simply pressing ‘Tab’ or ‘Ctrl + i’.
 
-![Demonstrating command-line completion](https://i.ibb.co/CQTGGLF/terminal-autocomplete.gif)
+![Demonstrating command-line completion](jimp:terminal-autocomplete)
 
 ### Previous Commands
 
 Users can go back to the previous commands or navigate the previously typed commands by pressing Up & Down Arrows.
 
-![Going back to previous commands with UP Arrow](https://i.ibb.co/vD1pSRv/terminal-up-down.gif)
+![Going back to previous commands with UP Arrow](jimp:terminal-history)
 
 ### View/Clear Command History
 
 previously typed commands can be viewed by typing ‘history’ in the command line. All the command history and terminal screen can be wiped out by typing ‘clear’ or pressing ‘Ctrl + l’.
 
-![Clearing the terminal with 'clear' or 'Ctrl + L' command](https://i.ibb.co/SJBy8Rr/terminal-clear.gif)
+![Clearing the terminal with 'clear' or 'Ctrl + L' command](jimp:terminal-clear)
 
 ## Outro
 

@@ -20,7 +20,7 @@ timezone: "Asia/Yangon"
 
 My experience about developing my first portfolio website and a blog using NextJS and a headless CMS.
 
-<cloudinary-picture src="SatNaing/blog_at_cafe_ei1wf4" cloud-name="noezectz" alt="Building portfolio"></cloudinary-picture>
+<jimp-picture src="cafe" alt="Building portfolio"></jimp-picture>
 
 ## Motivation
 
@@ -58,11 +58,11 @@ The entire project is developed with SEO focus in mind. I've used proper meta ta
 
 > You can search this website on google by using keywords like 'sat naing dev'
 
-<cloudinary-picture src="SatNaing/satnaing-on-google_asflq6" cloud-name="noezectz" alt="searching satnaing.dev on google" title="satnaing.dev is indexed"></cloudinary-picture>
+<jimp-picture src="search-result" alt="searching satnaing.dev on google" title="satnaing.dev is indexed"></jimp-picture>
 
 Moreover, this website will be displayed well when shared to social media due to properly used meta tags.
 
-<cloudinary-picture src="SatNaing/satnaing-dev-share-on-facebook_1_zjoehx" cloud-name="noezectz" alt="satnaing.dev card layout when shared to Facebook" title="Card layout when shared to Facebook"></cloudinary-picture>
+<jimp-picture src="facebook-preview" alt="satnaing.dev card layout when shared to Facebook" title="Card layout when shared to Facebook"></jimp-picture>
 
 ### Dynamic Sitemap
 
@@ -84,13 +84,13 @@ All blog contents can be searched by search box. Moreover, contents can be filte
 
 This website got very good performance and lighthouse score thanks to proper development and best practices. Here's the lighthouse score for this website.
 
-![satnaing.dev Lighthouse score](https://user-images.githubusercontent.com/53733092/159957822-7082e459-11e9-4616-8f1e-49d0881f7cbb.png "satnaing.dev Lighthouse score")
+![satnaing.dev Lighthouse score](jimp:lighthouse "satnaing.dev Lighthouse score")
 
 ### Animations
 
 Initially I used [Framer Motion](https://www.framer.com/motion/ "Framer Motion") to add animations and micro interactions for this website. However, when I tried to use some complex animations and parallax effects, I found it inconvenient to integrate with Framer Motion (Maybe I'm not very good at and used to working with it). Hence, I decided to use [GSAP](https://greensock.com/ "GSAP Animation Library") for all of my animations. It is one of the most popular animation library and it is capable of doing complex and advanced animations. You can see animations and micro interactions on pretty much every page of this website.
 
-<cloudinary-picture src="SatNaing/ezgif.com-gif-maker_2_hehtlm" cloud-name="noezectz" alt="animations at satnaing.dev" title="satnaing.dev website" width="480"></cloudinary-picture>
+<jimp-picture src="portfolio-animation" alt="animations at satnaing.dev" title="satnaing.dev website"></jimp-picture>
 
 ## Outro
 

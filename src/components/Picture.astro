@@ -1,153 +1,30 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { getPictureData, type CloudinaryOptions } from "../lib/cloudinary";
-import { normalizeWidths } from "../lib/cloudinary-core.mjs";
+import { getPictureData } from "@/lib/jimp-picture.mjs";
 
-type Breakpoint = number | { width: number };
-type Breakpoints = Breakpoint[] | { breakpoints: Breakpoint[] } | string;
-type Device = { minWidth: number; vw: number; aspectRatio: string };
 type Props = Omit<
   HTMLAttributes<"img">,
-  "src" | "srcset" | "width" | "height" | "sizes"
+  "src" | "srcset" | "width" | "height" | "alt" | "loading" | "sizes"
 > & {
   src: string;
   alt: string;
-  width: number | string;
-  height: number | string;
-  cloudName?: string;
-  sizes?: string;
-  devices?: Device[] | string;
-  breakpoints?: Breakpoints;
   pictureClass?: string;
-  "picture-class"?: string;
-  transformations?: Omit<CloudinaryOptions, "width" | "height" | "format">;
+  sizes?: string;
+  loading?: "lazy" | "eager";
 };
 
 const {
   src,
   alt,
-  width,
-  height,
-  cloudName,
   sizes,
-  devices,
-  breakpoints,
-  pictureClass,
-  "picture-class": pictureClassKebab,
-  transformations = {},
   loading = "lazy",
-  decoding = "async",
-  ...attrs
+  pictureClass,
+  ...rest
 } = Astro.props;
-
-if (typeof alt !== "string") throw new Error(`Missing alt text for "${src}".`);
-
-function parseWidths(input: Breakpoints): number[] {
-  if (typeof input === "string") {
-    const value = input.trim();
-    if (/^[\[{]/.test(value)) return parseWidths(JSON.parse(value));
-    return normalizeWidths(value.split(",").map(Number));
-  }
-  const list = Array.isArray(input) ? input : input.breakpoints;
-  return normalizeWidths(
-    list.map(bp => (typeof bp === "number" ? bp : bp.width))
-  );
-}
-
-// Accept the original compact "1200|40|original,0|100|1:1" and JSON forms.
-function parseDevices(input: Device[] | string): Device[] {
-  if (typeof input === "string") {
-    if (input.trim().startsWith("[")) return parseDevices(JSON.parse(input));
-    return parseDevices(
-      input.split(",").map(part => {
-        const [minWidth, vw, ratio] = part.split("|");
-        return {
-          minWidth: Number(minWidth),
-          vw: Number(vw),
-          aspectRatio: ratio?.trim() || "original",
-        };
-      })
-    );
-  }
-  return input
-    .map((item: Device & { min_width?: number; ratio?: string }) => {
-      const minWidth = Number(item.minWidth ?? item.min_width);
-      const vw = Number(item.vw);
-      if (
-        !Number.isFinite(minWidth) ||
-        minWidth < 0 ||
-        !Number.isFinite(vw) ||
-        vw <= 0
-      )
-        throw new Error(`Invalid device widths for "${src}".`);
-      return {
-        minWidth,
-        vw,
-        aspectRatio: item.aspectRatio || item.ratio || "original",
-      };
-    })
-    .sort((a, b) => b.minWidth - a.minWidth);
-}
-
-const widths = breakpoints == null ? undefined : parseWidths(breakpoints);
-const deviceList = devices ? parseDevices(devices) : [];
-const originalWidth = Number(width);
-const originalHeight = Number(height);
-const options = {
-  ...transformations,
-  cloudName: cloudName ?? transformations.cloudName,
-  width: originalWidth,
-  height: originalHeight,
-  widths,
-  sizes,
-  crop: transformations.crop ?? "limit",
-};
-
-function devicePicture(device: Device) {
-  const sizes = `${device.vw}vw`;
-  if (device.aspectRatio === "original") {
-    return getPictureData(src, { ...options, sizes, crop: "limit" });
-  }
-  const match = device.aspectRatio.match(
-    /^(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/
-  );
-  if (!match || Number(match[1]) <= 0 || Number(match[2]) <= 0)
-    throw new Error(
-      `Invalid aspect ratio for "${src}". Use "original" or "W:H".`
-    );
-  const ratio = Number(match[1]) / Number(match[2]);
-  const width = Math.min(originalWidth, Math.round(originalHeight * ratio));
-  return getPictureData(src, {
-    ...options,
-    sizes,
-    crop: "fill",
-    width,
-    height: Math.max(1, Math.round(width / ratio)),
-  });
-}
-
-// First matching source wins. Keep all formats together at each breakpoint,
-// including the smallest viewport, whose WebP set also backs the img element.
-const smallest = deviceList.pop();
-const fallback = smallest
-  ? devicePicture(smallest)
-  : getPictureData(src, options);
-const largerSources = deviceList.flatMap(device => {
-  const { sources, img } = devicePicture(device);
-  return sources.map(source => ({
-    ...source,
-    media: `(min-width: ${device.minWidth}px)`,
-    width: img.width,
-    height: img.height,
-  }));
-});
+const { sources, img } = getPictureData(src, { loading, sizes });
 ---
 
-<picture class={pictureClass ?? pictureClassKebab}>
-  {
-    [...largerSources, ...fallback.sources].map(source => (
-      <source {...source} />
-    ))
-  }
-  <img {...attrs} {...fallback.img} {alt} {loading} {decoding} />
+<picture class:list={["jimp-picture", pictureClass]}>
+  {sources.map(source => <source {...source} />)}
+  <img {...img} {alt} {loading} decoding="async" {...rest} />
 </picture>

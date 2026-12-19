@@ -8,15 +8,12 @@ tags:
 description: Learn how to add LaTeX equations in Astro blog posts using Markdown, KaTeX, and remark/rehype plugins.
 ---
 
-<cloudinary-picture src="images/blog/tim-mossholder-pkOWaL-kGI4-unsplash" cloud-name="paulapplegate-com" alt="Palm trees and a beautiful clouds" width="4401" height="6600" sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"></cloudinary-picture>
+<jimp-picture src="tim-mossholder-pkOWaL-kGI4-unsplash" alt="Palm trees and a beautiful clouds" sizes="(max-width: 48rem) calc(100vw - 2rem), 46rem"></jimp-picture>
 
 This document demonstrates how to use LaTeX equations in your Markdown files for AstroPaper. LaTeX is a powerful typesetting system often used for mathematical and scientific documents.
 
 <figure>
-  <img
-    src="https://images.pexels.com/photos/22690748/pexels-photo-22690748/free-photo-of-close-up-of-complicated-equations-written-on-a-blackboard.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-    alt="Free Close-up of complex equations on a chalkboard, showcasing chemistry and math symbols. Stock Photo"
-  />
+  <jimp-picture src="equations" alt="Free Close-up of complex equations on a chalkboard, showcasing chemistry and math symbols. Stock Photo"></jimp-picture>
   <figcaption class="text-center">
     Photo by <a href="https://www.pexels.com/photo/close-up-of-complicated-equations-written-on-a-blackboard-22690748/">Vitaly Gariev</a>
   </figcaption>

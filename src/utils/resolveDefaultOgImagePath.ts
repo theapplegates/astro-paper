@@ -1,3 +1,4 @@
+import { socialImage } from "@/lib/jimp-picture.mjs";
 import type { ResolvedAstroPaperConfig } from "@/types/config";
 import { getAssetPath } from "./withBase";
 
@@ -34,6 +35,9 @@ export function resolveDefaultOgImagePath(
       `site.ogImage must be a single filename in public/ (e.g. "default-og.jpg"), got "${filename}"`
     );
   }
+
+  if (filename === "default-og.jpg" && existsInPublic(filename))
+    return socialImage("default-og");
 
   if (config.features.dynamicOgImage) {
     return existsInPublic(filename)
